@@ -214,7 +214,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
-    openai (1.0.0)
+    openai (1.3.0)
       connection_pool (>= 2.2.3, != 3.0.2, != 3.0.1, != 3.0.0)
       logger
     ostruct (0.6.3)
@@ -421,7 +421,7 @@ DEPENDENCIES
   jbuilder
   jsbundling-rails
   kamal
-  openai (~> 1.0)
+  openai (~> 1.3)
   pg (~> 1.7)
   propshaft
   puma (>= 5.0)
@@ -526,7 +526,7 @@ CHECKSUMS
   nokogiri (1.19.7-arm64-darwin) sha256=f27d7f25f4873fbc3aa35a2cc2fb680c98555fec1925348da439d0869d541142
   nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
   nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
-  openai (1.0.0) sha256=36652b8a5d71cc076d9971722ad0c7b334d564f07c4a8f2e2e73ff7f374d6e08
+  openai (1.3.0) sha256=5d957f4f9b22e057badbb3ff2ecf3d3af1aebd69d2c754db711b7fe209d371e9
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   parallel (2.1.0) sha256=b35258865c2e31134c5ecb708beaaf6772adf9d5efae28e93e99260877b09356
   parser (3.3.11.1) sha256=d17ace7aabe3e72c3cc94043714be27cc6f852f104d81aa284c2281aecc65d54
