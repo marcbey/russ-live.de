@@ -35,17 +35,24 @@
 
       <div class="public-directory job-table" aria-label="<%= t("pages.jobs.list.aria") %>">
         <% @jobs.each do |job| %>
-          <%= link_to job_path(job.slug), class: "public-card job-table-row", data: { job_categories: job.category_slugs.join(" ") } do %>
+          <%= content_tag(job.inactive? ? :div : :a,
+                          class: "public-card job-table-row #{'job-table-row-inactive' if job.inactive?}",
+                          href: (job_path(job.slug) unless job.inactive?),
+                          data: { job_categories: job.category_slugs.join(" ") }) do %>
             <span class="job-table-position">
               <strong><%= job.localized_title %></strong>
               <% if job.localized_badge.present? %>
                 <span class="job-table-badge"><%= job.localized_badge %></span>
               <% end %>
             </span>
-            <span class="job-table-action">
-              <span><%= t("jobs.list_action") %></span>
-              <span aria-hidden="true">→</span>
-            </span>
+            <% if job.inactive? %>
+              <span class="job-table-notice"><%= job.localized_inactive_notice %></span>
+            <% else %>
+              <span class="job-table-action">
+                <span><%= t("jobs.list_action") %></span>
+                <span aria-hidden="true">→</span>
+              </span>
+            <% end %>
           <% end %>
         <% end %>
       </div>

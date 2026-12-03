@@ -17,9 +17,14 @@
   </div>
 
   <div class="backend-section-body editor-grid">
-    <div class="editor-grid-span-full">
+    <div>
       <%= form.label :title, "Titel (Header)", class: "form-label" %>
       <%= form.text_field :title, class: "form-input", required: true, placeholder: "z. B. Cateringhilfen" %>
+    </div>
+
+    <div>
+      <%= form.label :inactive_notice, "Hinweis bei inaktivem Job", class: "form-label" %>
+      <%= form.text_field :inactive_notice, class: "form-input", maxlength: 180, placeholder: "z. B. Ab März wieder verfügbar" %>
     </div>
 
     <div class="editor-grid-span-full">
@@ -32,15 +37,7 @@
       <%= form.label :intro, "Intro (Header)", class: "form-label" %>
       <%= form.text_area :intro, rows: 4, class: "form-textarea", placeholder: "Kurzer Einstiegstext für den Header." %>
     </div>
-  </div>
-</section>
 
-<section class="backend-section job-editor-section">
-  <div class="backend-section-header">
-    <h2>Deutsch Inhalt</h2>
-  </div>
-
-  <div class="backend-section-body editor-grid">
     <div class="editor-grid-span-full">
       <%= form.label :optional_text, "Optionales Textfeld", class: "form-label" %>
       <%= form.text_area :optional_text, rows: 4, class: "form-textarea", placeholder: "Optionaler kurzer Text zwischen Header und Listen." %>
@@ -66,9 +63,14 @@
   </div>
 
   <div class="backend-section-body editor-grid">
-    <div class="editor-grid-span-full">
+    <div>
       <%= form.label :title_en, "Titel EN", class: "form-label" %>
       <%= form.text_field :title_en, class: "form-input", placeholder: "Leer lassen = deutscher Titel" %>
+    </div>
+
+    <div>
+      <%= form.label :inactive_notice_en, "Hinweis EN bei inaktivem Job", class: "form-label" %>
+      <%= form.text_field :inactive_notice_en, class: "form-input", maxlength: 180, placeholder: "e.g. Available again from March" %>
     </div>
 
     <div class="editor-grid-span-full">
@@ -110,31 +112,5 @@
       <%= form.label :contact_id, "Ansprechpartner", class: "form-label" %>
       <%= form.collection_select :contact_id, contacts, :id, :name, { include_blank: "Kein Ansprechpartner" }, class: "form-input" %>
     </div>
-  </div>
-</section>
-
-<section class="backend-section job-editor-section job-publication-section">
-  <div class="backend-section-header">
-    <h2>Veröffentlichung</h2>
-  </div>
-
-  <div class="backend-section-body">
-    <fieldset class="job-status-fieldset">
-      <legend class="form-label">Status</legend>
-
-      <div class="job-status-options">
-        <%= form.radio_button :status, "draft", class: "job-status-radio" %>
-        <%= form.label :status_draft, class: "job-status-option" do %>
-          <span class="job-status-option-title">Entwurf</span>
-          <span class="job-status-option-text">Im Backend sichtbar, aber nicht auf der Website veröffentlicht.</span>
-        <% end %>
-
-        <%= form.radio_button :status, "published", class: "job-status-radio" %>
-        <%= form.label :status_published, class: "job-status-option" do %>
-          <span class="job-status-option-title">Veröffentlicht</span>
-          <span class="job-status-option-text">Erscheint auf der Job-Übersicht und ist öffentlich aufrufbar.</span>
-        <% end %>
-      </div>
-    </fieldset>
   </div>
 </section>

@@ -43,7 +43,16 @@ class HetznerCheckTest < ActiveSupport::TestCase
       File.write(root.join(".ssh/stgt-live-hetzner-github"), "fixture")
       names = File.read(Rails.root.join(".kamal/secrets.staging.example")).lines.filter_map { |line| line[/^([A-Z_]+)=/, 1] }
       FileUtils.cp(Rails.root.join(".kamal/secrets.staging.example"), root.join(".kamal/secrets.staging"))
-      env = names.index_with { "stage-secret-value" }.merge("HOME" => root.to_s, "SENTRY_RELEASE" => "test-release")
+      # Keep the current mise runtime available after isolating HOME and leaving the project directory.
+      mise_data_dir = ENV.fetch("MISE_DATA_DIR") do
+        File.join(ENV.fetch("XDG_DATA_HOME") { File.join(Dir.home, ".local", "share") }, "mise")
+      end
+      env = names.index_with { "stage-secret-value" }.merge(
+        "HOME" => root.to_s,
+        "SENTRY_RELEASE" => "test-release",
+        "MISE_DATA_DIR" => mise_data_dir,
+        "MISE_RUBY_VERSION" => RUBY_VERSION
+      )
       yield root, env
     end
   end

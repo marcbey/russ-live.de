@@ -1,6 +1,6 @@
 module Backend
   class JobsController < BaseController
-    FILTERS = %w[all draft published].freeze
+    FILTERS = %w[all published inactive draft].freeze
     JOB_PARAMETER_KEYS = %i[
       contact_id
       slug
@@ -12,6 +12,8 @@ module Backend
       location
       intro
       intro_en
+      inactive_notice
+      inactive_notice_en
       highlight_label
       highlight_title
       highlight_text

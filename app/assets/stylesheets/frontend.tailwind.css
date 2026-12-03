@@ -4999,6 +4999,32 @@
   background: rgba(13, 13, 13, .045);
 }
 
+.job-table-row.job-table-row-inactive {
+  background: #f3f3f3;
+  color: #666;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .625rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.job-table-row-inactive .job-table-badge {
+  color: inherit;
+}
+
+.job-table-notice {
+  font-size: .9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .job-table-row.job-table-row-inactive {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    column-gap: 1.5rem;
+  }
+}
+
 .job-table-position {
   align-items: center;
   display: flex;

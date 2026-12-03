@@ -18,6 +18,7 @@ module RussLiveSchema
     create_contact_images(connection)
     create_jobs(connection)
     add_job_english_fields(connection)
+    add_job_inactive_notices(connection)
     create_job_images(connection)
     create_editable_pages(connection)
 
@@ -238,6 +239,12 @@ module RussLiveSchema
     end
 
     connection.add_index :job_images, :job_id, unique: true
+  end
+
+  def add_job_inactive_notices(connection)
+    %i[inactive_notice inactive_notice_en].each do |column|
+      connection.add_column :jobs, column, :string unless connection.column_exists?(:jobs, column)
+    end
   end
 
   def add_job_english_fields(connection)

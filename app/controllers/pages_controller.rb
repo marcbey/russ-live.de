@@ -65,7 +65,7 @@ class PagesController < ApplicationController
     @reference_tags = Reference.tags_from(@references)
   end
   def jobs
-    @jobs = Job.published.with_contact_and_image.ordered.to_a
+    @jobs = Job.listed.with_contact_and_image.ordered.to_a
     @job_categories = Job.categories_from(@jobs)
     @job_overview_hero_image = "russ_live/jobs/overview-hero.jpg"
     @job_quotes = t("pages.jobs.quotes.items").sample(JOB_QUOTES_PER_PAGE)

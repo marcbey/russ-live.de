@@ -15,7 +15,7 @@
       <div class="backend-list-toolbar">
         <nav class="backend-status-row" aria-label="Jobs nach Status filtern">
           <% Backend::JobsController::FILTERS.each do |filter| %>
-            <% label = { "all" => "Alle", "draft" => "Entwürfe", "published" => "Veröffentlicht" }.fetch(filter) %>
+            <% label = { "all" => "Alle", "draft" => "Unveröffentlicht", "published" => "Aktiv", "inactive" => "Inaktiv" }.fetch(filter) %>
             <%= link_to label,
                         backend_jobs_path(status: (filter unless filter == "all"), query: @query_filter),
                         class: "status-chip #{'status-chip-active' if @status_filter == filter}",

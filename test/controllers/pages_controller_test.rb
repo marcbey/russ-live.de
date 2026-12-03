@@ -1016,6 +1016,38 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Draft Job"
   end
 
+  test "inactive jobs show a localized notice without a link and can be reactivated" do
+    job = Job.find_by!(slug: "stagehands")
+    job.update!(status: "inactive", inactive_notice: "Ab März wieder verfügbar",
+                inactive_notice_en: "Available again from March")
+
+    get jobs_path
+    assert_response :success
+    assert_select ".job-table-row-inactive .job-table-notice", text: "Ab März wieder verfügbar"
+    assert_select "a[href=?]", job_path(job.slug), count: 0
+    get job_path(job.slug)
+    assert_response :not_found
+
+    post locale_path(:en), params: { return_to: jobs_path }
+    get jobs_path
+    assert_select ".job-table-row-inactive .job-table-notice", text: "Available again from March"
+
+    job.update!(status: "draft")
+    get jobs_path
+    assert_select ".job-table-row-inactive", count: 0
+    assert_select "a[href=?]", job_path(job.slug), count: 0
+    get job_path(job.slug)
+    assert_response :not_found
+
+    job.update!(status: "published")
+    get jobs_path
+    assert_select "a.job-table-row[href=?]", job_path(job.slug), count: 1
+    assert_select ".job-table-notice", count: 0
+    get job_path(job.slug)
+    assert_response :success
+    assert_select ".job-application-form", count: 1
+  end
+
   test "job detail has contact sidebar but no category or profile filters" do
     Job.find_by!(slug: "stagehands").update!(optional_text: "Optionaler Text für die Detailseite")
 
