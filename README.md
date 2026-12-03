@@ -341,6 +341,10 @@ yarn build && yarn build:css
 mise exec -- bin/rails test:system
 ```
 
+Die Systemtests verwenden pro Test eine frische Browser-Sitzung. Dadurch bleiben
+Cookies und Browserspeicher getrennt, auch mit Chrome 158, dessen Schnittstelle
+den bisherigen pauschalen Speicher-Reset von Capybara 3.40 nicht mehr akzeptiert.
+
 Der GitHub-Systemtest baut diese Assets ebenfalls vor dem Browserlauf.
 
 Textlinks im öffentlichen Seiteninhalt und im Footer verwenden beim Hover und
