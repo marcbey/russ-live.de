@@ -28,6 +28,32 @@ class JobTest < ActiveSupport::TestCase
     assert_not_includes Job.published, draft
   end
 
+  test "listed jobs include inactive jobs but exclude unpublished jobs" do
+    active = create_job!(title: "Active", slug: "active")
+    inactive = create_job!(title: "Inactive", slug: "inactive", status: "inactive")
+    create_job!(title: "Draft", slug: "draft", status: "draft")
+
+    assert_equal [ active, inactive ], Job.listed.ordered.to_a
+    assert_equal [ active ], Job.published.to_a
+  end
+
+  test "inactive notices support translations fallbacks and length limits" do
+    job = create_job!(title: "Inactive", slug: "inactive", status: "inactive")
+    assert_equal "Aktuell nicht verfügbar", job.localized_inactive_notice(:de)
+    assert_equal "Currently unavailable", job.localized_inactive_notice(:en)
+
+    job.update!(inactive_notice: "  Ab März wieder verfügbar  ")
+    assert_equal "Ab März wieder verfügbar", job.localized_inactive_notice(:en)
+    job.update!(inactive_notice_en: "Available again from March")
+    assert_equal "Available again from March", job.localized_inactive_notice(:en)
+    assert_equal "Ab März wieder verfügbar", job.localized_inactive_notice(:de)
+
+    job.assign_attributes(inactive_notice: "x" * 181, inactive_notice_en: "x" * 181)
+    assert_not job.valid?
+    assert job.errors[:inactive_notice].present?
+    assert job.errors[:inactive_notice_en].present?
+  end
+
   test "normalizes categories and exposes slugs" do
     job = create_job!(
       title: "Tagged",

@@ -1,7 +1,7 @@
 class Job < RussRecord
-  STATUSES = %w[draft published].freeze
+  STATUSES = %w[draft published inactive].freeze
   CATEGORY_SPLIT_PATTERN = /[\n,]+/
-  LOCALIZED_TEXT_ATTRIBUTES = %i[title badge intro highlight_text meta_title meta_description].freeze
+  LOCALIZED_TEXT_ATTRIBUTES = %i[title badge intro highlight_text meta_title meta_description inactive_notice].freeze
 
   belongs_to :contact, optional: true
   has_one :job_image, dependent: :destroy
@@ -10,7 +10,7 @@ class Job < RussRecord
 
   normalizes :slug, :title, :badge, :title_en, :badge_en, :employment, :location,
              :highlight_label, :highlight_title, :join_recruiting_url, :meta_title,
-             :meta_title_en, with: ->(value) { value.to_s.strip }
+             :meta_title_en, :inactive_notice, :inactive_notice_en, with: ->(value) { value.to_s.strip }
 
   before_validation :set_slug, :normalize_categories, :normalize_list_values
 
@@ -21,12 +21,14 @@ class Job < RussRecord
   validates :location, presence: true
   validates :intro, :intro_en, :highlight_text, :highlight_text_en, :meta_description,
             :meta_description_en, length: { maximum: 600 }, allow_blank: true
+  validates :inactive_notice, :inactive_notice_en, length: { maximum: 180 }, allow_blank: true
   validates :status, inclusion: { in: STATUSES }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :join_recruiting_url, length: { maximum: 500 }, allow_blank: true
   validate :join_recruiting_url_is_http_url
 
   scope :ordered, -> { order(position: :asc, title: :asc, id: :asc) }
+  scope :listed, -> { where(status: %w[published inactive]) }
   scope :published, -> { where(status: "published") }
   scope :with_contact_and_image, -> { includes(:contact, :job_image) }
   scope :matching, lambda { |query|
@@ -164,8 +166,16 @@ class Job < RussRecord
     status == "published"
   end
 
+  def inactive?
+    status == "inactive"
+  end
+
+  def localized_inactive_notice(locale = I18n.locale)
+    localized_text(:inactive_notice, locale).presence || I18n.t("jobs.inactive_notice", locale: locale)
+  end
+
   def display_status
-    published? ? "Veröffentlicht" : "Entwurf"
+    { "published" => "Aktiv", "inactive" => "Inaktiv", "draft" => "Unveröffentlicht" }.fetch(status)
   end
 
   def detail_id

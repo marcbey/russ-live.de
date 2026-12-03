@@ -22,7 +22,7 @@ class Backend::JobsControllerTest < ActionDispatch::IntegrationTest
 
   test "renders inbox with backend navigation" do
     sign_in_as(@admin)
-    create_job!(title: "Stagehands", slug: "stagehands")
+    job = create_job!(title: "Stagehands", slug: "stagehands")
 
     get backend_jobs_path
 
@@ -37,16 +37,22 @@ class Backend::JobsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Titel EN"
     assert_includes response.body, "Englisch"
     assert_includes response.body, "Optionales Textfeld"
-    assert_includes response.body, "Veröffentlichung"
-    assert_includes response.body, "Im Backend sichtbar, aber nicht auf der Website veröffentlicht."
+    assert_includes response.body, "Hinweis bei inaktivem Job"
     assert_includes response.body, "data-controller=\"backend-sortable-list\""
     assert_includes response.body, "draggable=\"true\""
-    assert_select ".editor-tabs-actions .button-publish", "Veröffentlichen"
+    assert_select ".editor-tabs-actions .button-publish", count: 0
+    assert_select ".editor-tabs-actions select[name='job[status]'][form=?]", "editor_form_job_#{job.id}" do
+      assert_select "option", count: 3
+      assert_select "option[value='published'][selected]", text: "Aktiv"
+      assert_select "option[value='inactive']", text: "Inaktiv"
+      assert_select "option[value='draft']", text: "Unveröffentlicht"
+    end
+    assert_select "input[type='radio'][name='job[status]']", count: 0
     assert_select ".editor-tabs-actions .button-secondary", "Vorschau anzeigen"
     assert_select ".editor-tabs-actions .button-danger", "Job löschen"
     assert_select ".editor-tabs-actions .button-success", "Neuer Job"
-    assert_operator response.body.index("Speichern"), :<, response.body.index("Veröffentlichen")
-    assert_operator response.body.index("Veröffentlichen"), :<, response.body.index("Vorschau anzeigen")
+    assert_operator response.body.index("job[status]"), :<, response.body.index("Speichern")
+    assert_operator response.body.index("Speichern"), :<, response.body.index("Vorschau anzeigen")
     assert_operator response.body.index("Job löschen"), :<, response.body.index("Neuer Job")
   end
 
@@ -142,7 +148,7 @@ class Backend::JobsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Entwurf Stelle"
     assert_includes response.body, "Minijob"
     assert_includes response.body, "Optionaler Text"
-    assert_includes response.body, "Dieser Job ist noch ein Entwurf"
+    assert_includes response.body, "Dieser Job ist unveröffentlicht"
   end
 
   test "keeps job selected after publishing from a filtered list" do
@@ -159,7 +165,7 @@ class Backend::JobsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_select ".status-chip-active", "Alle"
-    assert_select ".backend-reference-list-item.is-active .status-badge", "Veröffentlicht"
+    assert_select ".backend-reference-list-item.is-active .status-badge", "Aktiv"
   end
 
   test "publish toolbar button saves changes and publishes job" do
@@ -176,6 +182,37 @@ class Backend::JobsControllerTest < ActionDispatch::IntegrationTest
     job.reload
     assert_equal "Veröffentlichte Stelle", job.title
     assert_equal "published", job.status
+  end
+
+  test "changes job visibility and preserves content when reactivating" do
+    sign_in_as(@admin)
+    job = create_job!(title: "Saisonstelle", slug: "saisonstelle")
+    job.update!(responsibilities_text: "Aufbau\nAbbau")
+
+    patch backend_job_path(job), params: { job: {
+      status: "inactive", inactive_notice: "Ab März wieder verfügbar",
+      inactive_notice_en: "Available again from March"
+    } }
+    assert_redirected_to backend_jobs_path(job_id: job.id)
+    assert_equal "inactive", job.reload.status
+    assert_equal "Available again from March", job.inactive_notice_en
+
+    get backend_jobs_path(status: "inactive", job_id: job.id)
+    assert_response :success
+    assert_select ".backend-reference-list-item .status-badge", text: "Inaktiv"
+    assert_select "select[name='job[status]'] option[value='inactive'][selected]"
+    assert_select "input[name='job[inactive_notice]'][value='Ab März wieder verfügbar']"
+
+    patch backend_job_path(job), params: { job: { status: "draft" } }
+    assert_equal "draft", job.reload.status
+    get backend_jobs_path(status: "draft")
+    assert_select ".backend-reference-list-item .status-badge", text: "Unveröffentlicht"
+
+    patch backend_job_path(job), params: { job: { status: "published" } }
+    assert_equal "published", job.reload.status
+    assert_equal [ "Aufbau", "Abbau" ], job.responsibilities
+    assert_equal "Ab März wieder verfügbar", job.inactive_notice
+    assert job.job_image.present?
   end
 
   test "reorders jobs from dragged backend list" do

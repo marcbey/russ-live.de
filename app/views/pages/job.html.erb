@@ -19,8 +19,10 @@
           <strong>Vorschau</strong>
           <% if @selected_job.published? %>
             <span>Dieser Job ist veröffentlicht.</span>
+          <% elsif @selected_job.inactive? %>
+            <span>Dieser Job ist inaktiv. Auf der öffentlichen Übersicht erscheint: <%= @selected_job.localized_inactive_notice %></span>
           <% else %>
-            <span>Dieser Job ist noch ein Entwurf und nicht öffentlich sichtbar.</span>
+            <span>Dieser Job ist unveröffentlicht und nicht öffentlich sichtbar.</span>
           <% end %>
         </div>
       <% end %>

@@ -21,8 +21,15 @@
     </div>
 
     <div class="editor-actions editor-tabs-actions">
+      <div class="job-status-control">
+        <%= label_tag "#{form_id}_status", "Status", class: "job-status-label" %>
+        <%= select_tag "job[status]",
+                       options_for_select([["Aktiv", "published"], ["Inaktiv", "inactive"], ["Unveröffentlicht", "draft"]], job.status),
+                       id: "#{form_id}_status",
+                       form: form_id,
+                       class: "form-input job-status-select" %>
+      </div>
       <button type="submit" form="<%= form_id %>" class="button button-compact">Speichern</button>
-      <button type="submit" form="<%= form_id %>" name="publish_job" value="1" class="button button-publish button-compact">Veröffentlichen</button>
       <% if job.persisted? %>
         <%= link_to "Vorschau anzeigen",
                     preview_backend_job_path(job),

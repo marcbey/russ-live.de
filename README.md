@@ -125,11 +125,22 @@ im Russ-Live-Storage.
 Jobs und Ansprechpartner werden ebenfalls als Russ-eigene Domain-Daten in der
 `russ`-Datenbank gepflegt. Das Backend bietet dafür `/backend/jobs` und
 `/backend/contacts`; beide Ansichten folgen der Referenzen-Inbox mit Liste,
-Suche und Editor-Panel. Jobs haben die Status `Entwurf` und `Veröffentlicht`,
-mehrere Bereichs-Kategorien, eine optionale JOIN-Recruiting-URL und verweisen
-auf einen Ansprechpartner.
+Suche und Editor-Panel. Im Status-Dropdown oben neben „Speichern“ lässt sich der
+Job auf `Aktiv`, `Inaktiv` oder `Unveröffentlicht` setzen. „Speichern“ übernimmt
+die Auswahl zusammen mit den Änderungen, auch im Bild-Tab. Aktive Jobs sind mit
+Detailseite und Bewerbung sichtbar. Inaktive Jobs bleiben ausgegraut auf der
+öffentlichen Übersicht, ohne Link zur Detailseite. Ein optionaler Hinweis auf
+Deutsch und Englisch (jeweils neben dem Titel, maximal 180 Zeichen), etwa
+„Ab März wieder verfügbar“,
+ersetzt dort „Aktuell nicht verfügbar“. Ohne englischen Hinweis wird der deutsche
+verwendet. Unveröffentlichte Jobs erscheinen nur im Backend. Bei beiden Zuständen
+ist die öffentliche Detailadresse nicht erreichbar; alle Inhalte bleiben erhalten.
+Zum Reaktivieren `Aktiv` wählen und speichern. Neue Jobs sind zunächst
+unveröffentlicht; intern bleibt dafür der bestehende Status `draft` erhalten.
+Jobs haben außerdem mehrere Bereichs-Kategorien, eine optionale JOIN-Recruiting-URL
+und verweisen auf einen Ansprechpartner.
 
-Auf `/jobs` erscheinen nur veröffentlichte Jobs. Die Bereichs-Kategorien werden
+Auf `/jobs` erscheinen aktive und inaktive Jobs. Die Bereichs-Kategorien werden
 dort als Filter angeboten; Job-Detailseiten zeigen dagegen nur das ausgewählte
 Profil, den hinterlegten Ansprechpartner und das Bewerbungsformular. Das Formular
 bereitet eine E-Mail mit den persönlichen Angaben und den angekreuzten Angaben
@@ -312,17 +323,15 @@ brew install colima docker
 colima start --profile russ-ci --cpus 2 --memory 2 --disk 6 --root-disk 8 \
   --mount none --ssh-config=false --activate=false
 
-DOCKER_CONTEXT=colima-russ-ci \
-MISE_DATA_DIR="$HOME/.local/share/mise" \
-MISE_RUBY_VERSION=4.0.10 \
-mise exec -- bin/ci
+DOCKER_CONTEXT=colima-russ-ci mise exec -- bin/ci
 ```
 
-Die feste Ruby-Auswahl gilt damit auch für Tests in temporären Ordnern ohne
-eigene `mise.toml`. `MISE_DATA_DIR` hält die installierte Laufzeit erreichbar,
-wenn ein Test sein Benutzerverzeichnis vorübergehend ersetzt. Das Colima-Profil
-teilt keine lokalen Ordner mit den Testcontainern und lässt sich nach den Tests
-mit `colima stop --profile russ-ci` stoppen.
+Die Deployment-Prüftests reichen die laufende Ruby-Version und das
+mise-Installationsverzeichnis automatisch an ihre Unterprozesse weiter. So
+funktionieren sie auch in temporären Ordnern mit eigenem Benutzerverzeichnis;
+zusätzliche `MISE_*`-Angaben beim Testaufruf sind nicht erforderlich.
+Das Colima-Profil teilt keine lokalen Ordner mit den Testcontainern und lässt
+sich nach den Tests mit `colima stop --profile russ-ci` stoppen.
 
 Für die Tastatur-, Dialog- und mobilen Layoutregressionen zusätzlich mit
 installiertem Chrome ausführen:

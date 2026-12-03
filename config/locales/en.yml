@@ -418,6 +418,7 @@ en:
       fallback_partner: "Reference"
       service_reference: "Service reference"
   jobs:
+    inactive_notice: "Currently unavailable"
     applicant_privacy: "Privacy information for job applicants"
     apply_now: "Apply now"
     back_to_overview: "Back to overview"
