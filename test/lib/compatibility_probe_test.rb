@@ -1,7 +1,19 @@
 require "test_helper"
+require "yaml"
 require_relative "../../script/ops/compatibility_probe"
 
 class CompatibilityProbeTest < ActiveSupport::TestCase
+  test "the release probe and CI services use PostgreSQL 19" do
+    image = Ops::CompatibilityProbe::POSTGRES
+    assert_match(/\Apostgres:19\.\d+@sha256:[a-f0-9]{64}\z/, image)
+    services = Rails.root.glob(".github/workflows/*.yml").flat_map do |path|
+      YAML.safe_load_file(path, aliases: true).fetch("jobs").values.filter_map do |job|
+        job.dig("services", "postgres", "image")
+      end
+    end
+    assert_equal [ image.split("@").first ], services.uniq
+  end
+
   test "all probe images share one disconnected transfer and retain their identities" do
     with_docker_boundary do |probe, references, transfers|
       images = probe.send(:load_images, references)
