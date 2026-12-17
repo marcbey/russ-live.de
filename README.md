@@ -551,15 +551,17 @@ für reguläre Ausdrücke und Zeichenumwandlungen. Lokal, in CI und im App-Image
 gilt dieselbe Ruby-Version; nach dem Aktualisieren zuerst `mise install` ausführen.
 Rails ist mindestens auf `8.1.4.1` festgelegt. Die Sicherheitsupdates für Rails,
 Rack, Nokogiri, Addressable, Loofah und den Rails-HTML-Sanitizer sind in
-`Gemfile.lock` enthalten; nach dem Aktualisieren des Repositorys installiert
-`mise exec -- bundle install` die geprüften Versionen.
+`Gemfile.lock` enthalten. Nach dem Aktualisieren des Repositorys die geprüften
+Versionen mit `mise exec -- bundle install` installieren und laufende Rails-Prozesse
+neu starten. Das Gemfile setzt für die Bildverarbeitung `image_processing` ab
+`2.3` und für den OpenAI-Client `openai` ab `1.11` voraus.
 Für die CSS-Bereinigung ist `crass` mindestens in Version `1.0.8` erforderlich;
 das Sicherheitsupdate schließt eine Umgehung der CSS-Filterung.
 Die für Deployments verwendete SSH-Bibliothek `net-ssh` ist auf `7.3.10`
 aktualisiert; damit sind auch die im November 2026 gemeldeten Lücken bei
 widerrufenen Host-Schlüsseln und der TLS-Prüfung des HTTPS-Proxys geschlossen.
 Die statische Sicherheitsprüfung verwendet Brakeman `8.1.1`.
-Puma `8.0.4` und MessagePack (`msgpack`) `1.8.7` enthalten die im November 2026
+Puma `8.2.0` und MessagePack (`msgpack`) `1.8.7` enthalten die im November 2026
 gemeldeten Sicherheitskorrekturen für diese Bibliotheken.
 Produktion liest den Cache passend zum festgelegten Kontrollcode und führt
 weiterhin `bundle install` aus. Docker speichert zusätzlich die Build-Layer im
