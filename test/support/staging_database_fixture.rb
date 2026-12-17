@@ -13,7 +13,7 @@ module StagingDatabaseFixture
   def open_staging_fixture(database:, schema:)
     @fixture_container = "staging-sanitizer-#{SecureRandom.hex(8)}"
     docker!("run", "--detach", "--rm", "--name", @fixture_container,
-      "--publish", "127.0.0.1::5432", "--env", "POSTGRES_HOST_AUTH_METHOD=trust", "postgres:16.15")
+      "--publish", "127.0.0.1::5432", "--env", "POSTGRES_HOST_AUTH_METHOD=trust", "postgres:19.0")
     info = JSON.parse(docker!("inspect", @fixture_container)).first
     port = info.fetch("NetworkSettings").fetch("Ports").fetch("5432/tcp").first.fetch("HostPort")
     config = { adapter: "postgresql", host: "127.0.0.1", port:, username: "postgres", database: }
