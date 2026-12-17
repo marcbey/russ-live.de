@@ -9,7 +9,7 @@ require_relative "../../app/lib/deployment_environment"
 module Ops
   class CompatibilityProbe
     DIND = "docker:29.1.3-dind@sha256:173f284a4299164772a90f52b373e73e087583c0963f1334c9995f190ef6f3f5".freeze
-    POSTGRES = "postgres:16.15@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d".freeze
+    POSTGRES = "postgres:19.0@sha256:ffa9a6909478743bc0d0ad74a0540bba05b2986730665aa4ad8b092ec0422553".freeze
     PROJECTS = %w[stuttgart_live_de russ_live_de].freeze
 
     def self.call(project:, candidate:, remote:, master_keys:)
