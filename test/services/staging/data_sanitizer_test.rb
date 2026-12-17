@@ -11,6 +11,10 @@ class StagingDataSanitizerTest < ActiveSupport::TestCase
 
   teardown { close_staging_fixture }
 
+  test "the isolated staging database runs PostgreSQL 19" do
+    assert_equal 19, @stage.select_value("SHOW server_version_num").to_i / 10_000
+  end
+
   test "contact and team identities are synthetic while public references and image associations survive twice" do
     contact = insert_stage("contacts", name: "Real Person", email: "real@customer.de", phone_number: "071112345", role: "Private")
     image = insert_stage("contact_images", contact_id: contact, file_path: "russ/contacts/image.jpg", alt_text: "Real Person", sub_text: "Real Person")
