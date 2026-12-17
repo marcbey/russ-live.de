@@ -16,13 +16,19 @@ Rails-Anwendung für den Relaunch von `russ-live.de`. Die Anwendung verwendet Ru
 ## Voraussetzungen
 
 - `mise`
-- PostgreSQL
+- PostgreSQL 19
 - Bun und Yarn für die generierten JavaScript- und CSS-Build-Schritte
 
 Ruby-Befehle müssen über `mise` laufen, damit die in `mise.toml` festgelegte
 Version verwendet wird.
 
 ## Setup
+
+Beide Projekte verwenden lokal PostgreSQL 19 auf Port 5432. Auf einem neuen
+Mac genügen `brew install postgresql@19` und `brew services start postgresql@19`.
+Bei einer älteren Installation zuerst den gemeinsamen Cluster sichern und
+migrieren. Der Wechsel betrifft auch die Stuttgart-Datenbank. Mit
+`psql -d postgres -c 'SHOW server_version'` lässt sich der laufende Server prüfen.
 
 ```bash
 mise exec -- bin/setup
@@ -741,7 +747,7 @@ anschließend auch hier anmelden.
 Web und Worker prüfen die gemeinsame Readiness-Datei bereits vor dem Rails-Start.
 Offline-Runner und Migrationen benötigen diese Datei nicht. Bei fehlgeschlagenem
 Refresh erfolgt kein automatischer Neustart alter Worker. Die Sanitizer-Tests
-verwenden vollständige Schemata in isolierten PostgreSQL-16.15-Containern; `bin/ci`
+verwenden vollständige Schemata in isolierten PostgreSQL-19.0-Containern; `bin/ci`
 benötigt deshalb eine laufende Docker-Engine.
 
 
@@ -768,7 +774,7 @@ Start geprüft, anschließend werden alle laufenden Rollen und HTTP-Antworten ge
 Für die zusätzliche Kompatibilitätsprobe werden ausschließlich Schemadaten des
 produktiven Peers schreibgeschützt gelesen. Testdaten stammen aus Staging und
 werden erneut maskiert. Die konkreten Images laufen in einer kurzlebigen
-Docker-Umgebung ohne externes Netzwerk mit passenden PostgreSQL-16-Schemata.
+Docker-Umgebung ohne externes Netzwerk mit passenden PostgreSQL-19-Schemata.
 Die gemeinsame Anmeldung wird dabei tatsächlich ausgeführt. Produktionsdaten und
 Produktionsschlüssel werden nicht in die Probe übertragen; Staging-Rollen
 erhalten keinen Produktionszugriff. Medien und HTTPS werden auf der vollständigen
